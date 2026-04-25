@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Patents | Wistora IQ Solution</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #030712;
+            --glass-bg: rgba(17, 24, 39, 0.7);
+            --accent-cyan: #22d3ee;
+            --accent-blue: #3b82f6;
+            --text-main: #f8fafc;
+            --border-color: rgba(34, 211, 238, 0.2);
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Animated Background Particles Effect */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        header {
+            padding: 1.5rem 4rem;
+            background: rgba(3, 7, 18, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #22d3ee, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+
+        .presentation-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 85%;
+            max-width: 1200px;
+            height: 550px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            border: 1px solid var(--border-color);
+            padding: 3rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.9) translateZ(-100px);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateZ(0);
+        }
+
+        .slide.past {
+            opacity: 0;
+            transform: scale(0.9) translateX(-100px);
+        }
+
+        h2 {
+            font-weight: 800;
+            color: var(--accent-cyan);
+            margin-bottom: 1.5rem;
+            font-size: 2.5rem;
+        }
+
+        .slide-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        ul li {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+            list-style: none;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        ul li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+
+        .controls-wrapper {
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            background: linear-gradient(to top, var(--bg-dark), transparent);
+        }
+
+        .btn-custom {
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 0.6rem 2rem;
+            border-radius: 100px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-custom:hover:not(:disabled) {
+            background: var(--accent-cyan);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+        }
+
+        .btn-custom:disabled {
+            border-color: #475569;
+            color: #475569;
+        }
+
+        .progress-indicator {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            position: fixed;
+            top: 0; left: 0; width: 0%;
+            transition: 0.4s;
+            background: var(--accent-cyan);
+            z-index: 2000;
+        }
+
+        /* Title Slide Specific */
+        .title-slide { text-align: center; }
+        .title-slide h1 { 
+            font-size: 4rem; 
+            font-weight: 800; 
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-indicator" id="progress"></div>
+
+    <header class="d-flex justify-content-between align-items-center">
+        <div class="logo-text">WISTORA IQ</div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-secondary small fw-bold">
+                SLIDE <span id="current-idx" class="text-white">1</span> / <span id="total-slides">10</span>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" id="fullscreenBtn">Fullscreen</button>
+        </div>
+    </header>
+
+    <main class="presentation-container">
+
+        <div class="slide active d-flex flex-column justify-content-center title-slide">
+            <h1>Patenting the Future:<br>IT Innovations in the Digital Age</h1>
+            <p class="lead text-secondary mb-5">Exploring Software Patents, AI, and Intellectual Property Strategies</p>
+            <p class="text-secondary mb-3">Presented by Ditty Denny</p>
+            <div class="d-flex justify-content-center">
+                <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&q=80&w=800" class="slide-img" style="width: 400px; height: auto; max-height: 250px;">
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>The Software Patent Debate</h2>
+                    <ul>
+                        <li><strong>Code vs Method:</strong> You patent the functional method, not the raw source code.</li>
+                        <li><strong>Technical Effect:</strong> Innovations must solve a technical problem in a technical way.</li>
+                        <li><strong>Utility:</strong> Must offer a non-obvious improvement to computing efficiency.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=800" class="slide-img" alt="Code Background">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>IT Patent Categories</h2>
+                    <ul>
+                        <li><strong>Hardware:</strong> New chip architectures & IoT sensors.</li>
+                        <li><strong>Infrastructure:</strong> Networking hardware and 5G/6G logic.</li>
+                        <li><strong>Cybersecurity:</strong> Encryption protocols and threat detection.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6 h-100">
+                    <img src="https://images.pexels.com/photos/2582937/pexels-photo-2582937.jpeg?auto=compress&cs=tinysrgb&w=800" class="slide-img" alt="Hardware">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>Patents vs Open Source</h2>
+                    <ul>
+                        <li><strong>Tension:</strong> Open Source thrives on sharing; Patents thrive on exclusivity.</li>
+                        <li><strong>Defensive Strategy:</strong> Using patents to protect open projects from trolls.</li>
+                        <li><strong>Patent Pledges:</strong> Giants like IBM/Google pledge patents for public use.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800" class="slide-img" alt="Tech Interaction">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>The AI Frontier</h2>
+                    <ul>
+                        <li><strong>Inventorship:</strong> Current laws require a human inventor, not an algorithm.</li>
+                        <li><strong>Explainability:</strong> "Black Box" models are harder to patent than transparent ones.</li>
+                        <li><strong>R&D:</strong> Focus on Neural Architectures and Training methods.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.pexels.com/photos/6153354/pexels-photo-6153354.jpeg?auto=compress&cs=tinysrgb&w=800" class="slide-img" alt="AI Robot">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>Business Methods</h2>
+                    <ul>
+                        <li><strong>Alice Ruling:</strong> Purely abstract business ideas are not patentable.</li>
+                        <li><strong>Tech-Link:</strong> Must demonstrate a specific technical implementation.</li>
+                        <li><strong>E-commerce:</strong> Historically lucrative but now strictly scrutinized.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800" class="slide-img" alt="Business Tech">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>Essential Patents (SEPs)</h2>
+                    <ul>
+                        <li><strong>Standards:</strong> Essential for global Wi-Fi, Bluetooth, and LTE.</li>
+                        <li><strong>FRAND:</strong> Must be licensed on Fair and Reasonable terms.</li>
+                        <li><strong>Strategy:</strong> Key for companies building global infrastructure.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.pexels.com/photos/1148820/pexels-photo-1148820.jpeg?auto=compress&cs=tinysrgb&w=800" class="slide-img" alt="Networking">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>The "Patent Troll" Issue</h2>
+                    <ul>
+                        <li><strong>NPEs:</strong> Entities that exist solely to sue others over vague patents.</li>
+                        <li><strong>Defense:</strong> Patent pools (like LOT Network) help startups survive litigation.</li>
+                        <li><strong>Legislation:</strong> Courts are becoming stricter on patent broadness.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&q=80&w=800" class="slide-img" alt="Legal Shield">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>Patent Registration Process</h2>
+                    <ul>
+                        <li><strong>Application Filing:</strong> Submit detailed patent application with USPTO or equivalent.</li>
+                        <li><strong>Prior Art Search:</strong> Examiner checks for existing similar inventions.</li>
+                        <li><strong>Examination:</strong> Review for novelty, non-obviousness, and utility.</li>
+                        <li><strong>Grant & Maintenance:</strong> Patent granted if approved; fees required for upkeep.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&q=80&w=800" class="slide-img" alt="Patent Registration">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-6">
+                    <h2>Strategic Conclusion</h2>
+                    <ul>
+                        <li><strong>IP as Asset:</strong> Treat your code and logic as core business capital.</li>
+                        <li><strong>Early Filing:</strong> The tech world moves fast; file before you launch.</li>
+                        <li><strong>Global View:</strong> Think about PCT filings for international protection.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&q=80&w=800" class="slide-img" alt="Futuristic Lab">
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="controls-wrapper">
+        <button class="btn btn-custom" id="prevBtn" disabled>PREVIOUS</button>
+        <button class="btn btn-custom" id="nextBtn">NEXT SLIDE</button>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentTxt = document.getElementById('current-idx');
+        const progress = document.getElementById('progress');
+        
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active', 'past');
+                if(i === currentSlide) slide.classList.add('active');
+                else if(i < currentSlide) slide.classList.add('past');
+            });
+
+            currentTxt.innerText = currentSlide + 1;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+
+            const perc = ((currentSlide + 1) / slides.length) * 100;
+            progress.style.width = perc + "%";
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if(currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if(currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === "ArrowRight") nextBtn.click();
+            if(e.key === "ArrowLeft") prevBtn.click();
+        });
+
+        // Fullscreen functionality
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        fullscreenBtn.addEventListener('click', () => {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            } else if (document.documentElement.webkitRequestFullscreen) { // Safari
+                document.documentElement.webkitRequestFullscreen();
+            } else if (document.documentElement.msRequestFullscreen) { // IE11
+                document.documentElement.msRequestFullscreen();
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
